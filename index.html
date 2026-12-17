@@ -332,13 +332,15 @@ const opt=(n,f,l)=>Array.from({length:n},(_,i)=>`<option value="${f(i)}">${l(f(i
 $q('yy').innerHTML=opt(150,i=>2049-i,v=>v+'년');$q('yy').value=1995;
 $q('mm').innerHTML=opt(12,i=>i+1,v=>v+'월');
 $q('dd').innerHTML=opt(31,i=>i+1,v=>v+'일');
-const row=s=>[...s,...s].map(i=>`<img src="img/${i}.webp" alt="">`).join('');
+// 넓은 화면에서도 빈 곳이 없도록 6마리 묶음을 여러 번 반복
+const MQ_REP=10;
+const row=s=>Array(MQ_REP).fill(s).flat().map(i=>`<img src="img/${i}.webp" alt="">`).join('');
 $q('m1').innerHTML=row([0,1,2,3,4,5]);$q('m2').innerHTML=row([6,7,8,9,10,11]);
 // 동물 줄 흐르기: 브라우저마다 CSS 애니메이션이 멈추는 문제가 있어 스크립트로 움직임
 {const rows=[[$q('m1'),1],[$q('m2'),-1]];let off=0,last=0;
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const step=ts=>{const dt=last?Math.min(ts-last,100):16;last=ts;off+=dt*0.017;
-  rows.forEach(([el,dir])=>{const half=el.scrollWidth/2;if(!half)return;const x=off%half;el.style.transform=`translate3d(${dir>0?-x:x-half}px,0,0)`});
+  rows.forEach(([el,dir])=>{const per=el.scrollWidth/MQ_REP;if(!per)return;const x=off%per;el.style.transform=`translate3d(${dir>0?-x:x-per}px,0,0)`});
   if(!document.querySelector('.mq').hidden)requestAnimationFrame(step);else last=0};
  if(!still)requestAnimationFrame(step);
  window.__mq=()=>{if(!still){last=0;requestAnimationFrame(step)}};}

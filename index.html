@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>내게 부족한 동물</title>
+<title>나에게 부족한 동물은 뭘까?</title>
+<meta property="og:title" content="나에게 부족한 동물은 뭘까?">
+<meta property="og:description" content="생년월일시만 넣으면 사주로 나에게 비어 있는 동물과 부족한 기운의 색을 찾아 2027 정미년 행운 부적을 만들어 드려요.">
+<meta name="description" content="생년월일시만 넣으면 사주로 나에게 비어 있는 동물과 부족한 기운의 색을 찾아 2027 정미년 행운 부적을 만들어 드려요.">
 <meta name="claude:search" content="생년월일시(양력·음력)를 넣으면 사주의 공망 동물과 부족한 오행을 계산해, 그 색으로 물든 3D 동물 카드(예: 빨간 뱀)가 튀어나오는 행운 부적 페이지. 카드를 이미지로 저장하고 쿠팡·아이디어스에서 같은 색 동물 아이템을 찾아볼 수 있다. 파스텔 그라데이션과 홀로그램 카드가 있는 트렌디한 운세 미니게임.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -87,8 +90,8 @@ button,a.btn{font:inherit;font-weight:700;min-height:52px;border:0;border-radius
 </div>
 <label class="ck" id="lpw" hidden><input type="checkbox" id="lp">윤달이에요</label>
 <div><span class="lb">태어난 시간</span>
-<div class="seg" role="group" aria-label="시간"><button type="button" id="tk" aria-pressed="false">알아요</button><button type="button" id="tu" aria-pressed="true">몰라요</button></div></div>
-<input type="time" id="t" value="12:00" aria-label="태어난 시각" hidden>
+<div class="seg" role="group" aria-label="시간"><button type="button" id="tk" aria-pressed="true">알아요</button><button type="button" id="tu" aria-pressed="false">몰라요</button></div></div>
+<input type="time" id="t" value="" aria-label="태어난 시각" required>
 <p id="err" role="alert"></p>
 <button class="go" type="submit" id="go">내 동물 카드 뽑기</button>
 </form>
@@ -339,13 +342,13 @@ $q('m1').innerHTML=row([0,1,2,3,4,5]);$q('m2').innerHTML=row([6,7,8,9,10,11]);
   if(!document.querySelector('.mq').hidden)requestAnimationFrame(step);else last=0};
  if(!still)requestAnimationFrame(step);
  window.__mq=()=>{if(!still){last=0;requestAnimationFrame(step)}};}
-let known=false,lunar=false,cur=null;
+let known=true,lunar=false,cur=null;
 const seg=(a,b,v)=>{$q(a).setAttribute('aria-pressed',v);$q(b).setAttribute('aria-pressed',!v)};
-const setK=k=>{known=k;seg('tk','tu',k);$q('t').hidden=!k};
+const setK=k=>{known=k;seg('tk','tu',k);$q('t').hidden=!k;$q('t').required=k};
 const setL=l=>{lunar=l;seg('cl','cs',l);$q('lpw').hidden=!l};
 $q('tk').onclick=()=>setK(true);$q('tu').onclick=()=>setK(false);
 $q('cs').onclick=()=>setL(false);$q('cl').onclick=()=>setL(true);
-try{const o=JSON.parse(localStorage.getItem('saju-bd3')||'null');if(o){$q('yy').value=o.y;$q('mm').value=o.m;$q('dd').value=o.d;$q('t').value=o.t||'12:00';$q('lp').checked=!!o.lp;setK(!!o.k);setL(!!o.l)}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('saju-bd3')||'null');if(o){$q('yy').value=o.y;$q('mm').value=o.m;$q('dd').value=o.d;$q('t').value=o.t||'';$q('lp').checked=!!o.lp;setK(!!o.k);setL(!!o.l)}}catch(e){}
 
 $q('f').addEventListener('submit',async ev=>{
  ev.preventDefault();$q('err').textContent='';
@@ -355,7 +358,8 @@ $q('f').addEventListener('submit',async ev=>{
  else{sol=new Date(Date.UTC(Y,M-1,D));if(sol.getUTCMonth()!==M-1){$q('err').textContent=`${M}월에는 ${D}일이 없어요.`;return}}
  const lun=s2l(sol.getTime());
  if(!lun||sol.getTime()<Date.UTC(1900,1,1)){$q('err').textContent='이 날짜는 아직 지원하지 않아요.';return}
- const [h,mi]=$q('t').value.split(':').map(Number);
+ if(known&&!$q('t').value){$q('err').textContent='태어난 시각을 넣어 주세요. 모르면 "몰라요"를 눌러 주세요.';$q('t').focus();return}
+ const [h,mi]=($q('t').value||'12:00').split(':').map(Number);
  const corr=0;
  try{localStorage.setItem('saju-bd3',JSON.stringify({y:Y,m:M,d:D,t:$q('t').value,lp:$q('lp').checked,k:known,l:lunar}))}catch(e){}
  const r=saju(sol.getUTCFullYear(),sol.getUTCMonth()+1,sol.getUTCDate(),h,mi,known,corr);

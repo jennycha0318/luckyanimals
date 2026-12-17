@@ -190,6 +190,11 @@ const wrap=url=>url;
 //   동물 번호 0쥐 1소 2호랑이 3토끼 4용 5뱀 6말 7양 8원숭이 9닭 10개 11돼지
 //   쿠팡이 준 iframe 코드를 쓰려면 f에 src 주소만 넣어 주세요. 예: {f:'https://coupa.ng/xxxx'}
 //   링크가 하나도 없는 동물은 추천 칸이 아예 안 보여요.
+// 모든 동물에게 공통으로 보여 줄 상품 (십이지 전체가 들어간 상품 등). 동물별 상품 뒤에 붙어요.
+const PICKS_ALL=[
+ {f:'https://coupa.ng/crY7HF'},
+ {f:'https://coupa.ng/crY7Oe'},
+];
 const PICKS={
  // 5:[{t:'뱀 키링',u:'https://link.coupang.com/a/xxxx'},{t:'뱀 인형',u:'https://link.coupang.com/a/yyyy'}],
 };
@@ -455,7 +460,7 @@ function reveal(first){
  renderWish();
  const q=`${E.c} ${AN[a]}`;
  // 상품 목록: 지금은 예시. 실제로는 서버(파트너스 API)에서 q로 검색한 결과 {name,price,img,url,shop}로 채움
- const prods=(PICKS[a]||[]).map(p=>({name:p.t,shop:SHOPS[0],ty:p.t,url:p.u,f:p.f}));
+ const prods=[...(PICKS[a]||[]),...PICKS_ALL].map(p=>({name:p.t,shop:SHOPS[0],ty:p.t,url:p.u,f:p.f}));
  $q('shopT').textContent=`${AN[a]} 행운 아이템`;
  $q('shopBox').hidden=!prods.length;
  $q('shop').innerHTML=prods.map((p,i)=>p.f?`<div class="pf"><iframe src="${p.f}" width="120" height="240" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" loading="lazy" title="쿠팡 추천 상품"></iframe></div>`:`<a class="pc" href="${p.url}" target="_blank" rel="noopener sponsored"><canvas data-i="${i}" width="300" height="300"></canvas><div><b>${p.name}</b><small>${p.shop.n}</small></div></a>`).join('');

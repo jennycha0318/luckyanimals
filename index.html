@@ -167,8 +167,8 @@ summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:40px;display:
 <div class="alt" id="alt" style="margin-top:12px"></div>
 <div class="box" style="margin-top:16px"><h3>왜 이 동물일까?</h3><p id="why" style="margin:0;font-size:15px"></p></div>
 <div class="acts" style="margin-top:16px"><button class="dl" id="save">부적 이미지 저장</button><button class="gh" id="share">결과 복사</button></div>
-<div class="ad" style="margin-top:16px"><div class="adh"><h3 id="shopT"></h3><span class="adl">광고</span></div>
-<div class="rail" id="shop"></div><p class="disc" style="text-align:start">지금은 예시 상품이에요. 쿠팡 파트너스를 연결하면 실제 상품과 가격이 나와요.</p></div>
+<div class="ad" id="shopBox" style="margin-top:16px"><div class="adh"><h3 id="shopT"></h3><span class="adl">광고</span></div>
+<div class="rail" id="shop"></div><p class="disc" style="text-align:start">이 영역은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div>
 <div class="box" style="margin-top:12px"><h3>내 사주 오행</h3><div class="five" id="five"></div><p class="disc" id="dt" style="text-align:start"></p></div>
 <button class="gh" id="again" style="width:100%;margin-top:12px">다시 하기</button>
 <details style="margin-top:8px"><summary>어떻게 계산했나요?</summary><p>생일로 사주 여덟 글자(연·월·일·시주)를 세워요. 일주가 속한 순(旬)에서 빠진 두 지지가 공망 동물이에요. 두 글자 중 앞 글자는 공(空, 비어 있음), 뒤 글자는 망(亡, 완전히 없음)이라고 불러요. 그래서 기본은 망 동물을 골라요. 다만 망 동물이 내 사주 글자와 부딪히거나(충), 그 동물의 오행이 내 사주에 이미 3개 이상으로 많으면 다른 공망 동물로 바꿔요. 여덟 글자 중 없거나 가장 적은 오행이 부족한 기운이에요. 음력은 한국천문연구원 역법, 절기는 태양 황경으로 계산하고, 태어난 시간은 입력한 시각 그대로 써요. 재미로 즐겨 주세요.</p><p>동물 그림: Microsoft Fluent Emoji (MIT 라이선스)</p></details>
@@ -184,6 +184,13 @@ const SHOPS=[
  {n:'쿠팡',c:'cp',u:q=>'https://www.coupang.com/np/search?q='+encodeURIComponent(q)},
  {n:'아이디어스',c:'id',u:q=>'https://www.idus.com/v2/search?keyword='+encodeURIComponent(q)}];
 const wrap=url=>url;
+
+// ▼ 동물별 추천 상품: 쿠팡 파트너스에서 만든 링크를 넣어 주세요. (t: 카드에 보일 짧은 이름, u: 파트너스 링크)
+//   동물 번호 0쥐 1소 2호랑이 3토끼 4용 5뱀 6말 7양 8원숭이 9닭 10개 11돼지
+//   링크가 하나도 없는 동물은 추천 칸이 아예 안 보여요.
+const PICKS={
+ // 5:[{t:'뱀 키링',u:'https://link.coupang.com/a/xxxx'},{t:'뱀 인형',u:'https://link.coupang.com/a/yyyy'}],
+};
 
 // ▼ 통계 설정: 구글 애널리틱스 측정 ID를 넣으면 기록이 시작돼요. 비워 두면 아무것도 기록하지 않아요.
 //   생년월일·태어난 시간·직접 쓴 소원 문구는 절대 보내지 않아요.
@@ -445,12 +452,13 @@ function reveal(first){
  $q('alt').innerHTML='';
  renderWish();
  const q=`${E.c} ${AN[a]}`;
- $q('shopT').textContent=`${q} 맞춤 추천`;
  // 상품 목록: 지금은 예시. 실제로는 서버(파트너스 API)에서 q로 검색한 결과 {name,price,img,url,shop}로 채움
- const prods=PTYPE.map(([ty,si])=>({name:`${q} ${ty}`,shop:SHOPS[si],ty,url:wrap(SHOPS[si].u(`${q} ${ty}`))}));
+ const prods=(PICKS[a]||[]).map(p=>({name:p.t,shop:SHOPS[0],ty:p.t,url:p.u}));
+ $q('shopT').textContent=`${AN[a]} 행운 아이템`;
+ $q('shopBox').hidden=!prods.length;
  $q('shop').innerHTML=prods.map((p,i)=>`<a class="pc" href="${p.url}" target="_blank" rel="noopener sponsored"><canvas data-i="${i}" width="300" height="300"></canvas><div><b>${p.name}</b><small>${p.shop.n}</small></div></a>`).join('');
  $q('shop').querySelectorAll('canvas').forEach((c,i)=>{const x=c.getContext('2d'),P=PAL[e];let g=x.createLinearGradient(0,0,300,300);g.addColorStop(0,P.b[0]);g.addColorStop(1,P.b[1]);x.fillStyle=g;x.fillRect(0,0,300,300);
-  x.drawImage(tinted(a,e),55,40,190,190);x.fillStyle=P.fg;x.font=`700 26px ${FONT}`;x.textAlign='center';x.fillText(prods[i].ty,150,270)});
+  x.drawImage(tinted(a,e),55,40,190,190);x.fillStyle=P.fg;x.font=`700 26px ${FONT}`;x.textAlign='center';x.fillText(prods[i].ty,150,270,270)});
  $q('five').innerHTML=cur.cnt.map((c,i)=>`<div class="${c?'':'z'}" style="background:${PAL[i].b[1]};color:${PAL[i].fg}"><b>${EL[i].h}</b>${EL[i].k} ${c}</div>`).join('');
  $q('dt').textContent=cur.dt;
  $q('after').hidden=false;

@@ -187,18 +187,26 @@ const SHOPS=[
 const wrap=url=>url;
 
 // ▼ 추천 상품: 쿠팡 파트너스 링크나 iframe 주소를 넣어 주세요.
-//   키는 '빨간 양'처럼 색+동물(그 색이 나온 사람만), 또는 '양'처럼 동물만(색 상관없이) 쓸 수 있어요.
+//   키는 '빨간 양'처럼 색+동물, '양'처럼 동물만(색 상관없이), '빨간'처럼 색만(그 색의 모든 동물) 쓸 수 있어요.
 //   색 이름: 초록 · 빨간 · 노란 · 하얀 · 검은
 //   항목: 링크면 {t:'양 키링',u:'https://link.coupang.com/a/xxxx'}, iframe이면 {f:'https://coupa.ng/xxxx'}
-//   보이는 순서: 색+동물 상품 → 동물 상품 → 공통 상품. 하나도 없으면 추천 칸이 안 보여요.
+//   보이는 순서: 색+동물 → 동물 → 색 → 공통. 같은 상품은 한 번만 보여요. 하나도 없으면 추천 칸이 안 보여요.
 // 모든 동물에게 공통으로 보여 줄 상품 (십이지 전체가 들어간 상품 등)
 const PICKS_ALL=[
  {f:'https://coupa.ng/crY7HF'},
  {f:'https://coupa.ng/crY7Oe'},
 ];
 const PICKS={
- '하얀 양':[{f:'https://coupa.ng/crY78C'}],
+ // 색+동물
+ '하얀 양':[{f:'https://coupa.ng/crY78C'},{f:'https://coupa.ng/crY9cc'}],
  '빨간 양':[{f:'https://coupa.ng/crY8cK'},{f:'https://coupa.ng/crY8hc'}],
+ '초록 양':[{f:'https://coupa.ng/crY9cc'}],
+ '빨간 뱀':[{f:'https://coupa.ng/crY8yC'}],
+ '검은 뱀':[{f:'https://coupa.ng/crY8yC'}],
+ // 색만 (그 색이 나온 모든 동물)
+ '빨간':[{f:'https://coupa.ng/crY8El'}],
+ '검은':[{f:'https://coupa.ng/crY8El'},{f:'https://coupa.ng/crY8NQ'}],
+ '초록':[{f:'https://coupa.ng/crY8S0'}], // 파랑 상품: 오방색에서 파랑(靑)은 목(초록)과 같은 기운
 };
 
 // ▼ 통계 설정: 구글 애널리틱스 측정 ID를 넣으면 기록이 시작돼요. 비워 두면 아무것도 기록하지 않아요.
@@ -462,7 +470,7 @@ function reveal(first){
  renderWish();
  const q=`${E.c} ${AN[a]}`;
  // 상품 목록: 지금은 예시. 실제로는 서버(파트너스 API)에서 q로 검색한 결과 {name,price,img,url,shop}로 채움
- const prods=[...(PICKS[`${EL[e].c} ${AN[a]}`]||[]),...(PICKS[AN[a]]||[]),...PICKS_ALL].map(p=>({name:p.t,shop:SHOPS[0],ty:p.t,url:p.u,f:p.f}));
+ const seen=new Set(),prods=[...(PICKS[`${EL[e].c} ${AN[a]}`]||[]),...(PICKS[AN[a]]||[]),...(PICKS[EL[e].c]||[]),...PICKS_ALL].filter(p=>{const k=p.f||p.u;if(seen.has(k))return false;seen.add(k);return true}).map(p=>({name:p.t,shop:SHOPS[0],ty:p.t,url:p.u,f:p.f}));
  $q('shopT').textContent=`${AN[a]} 행운 아이템`;
  $q('shopBox').hidden=!prods.length;
  $q('shop').innerHTML=prods.map((p,i)=>p.f?`<div class="pf"><iframe src="${p.f}" width="120" height="240" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" loading="lazy" title="쿠팡 추천 상품"></iframe></div>`:`<a class="pc" href="${p.url}" target="_blank" rel="noopener sponsored"><canvas data-i="${i}" width="300" height="300"></canvas><div><b>${p.name}</b><small>${p.shop.n}</small></div></a>`).join('');
